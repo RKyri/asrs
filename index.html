@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASRS v1.1 | Dotazník ADHD pre dospelých</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root{
+            --bg: #F5F7F6; --paper: #FFFFFF; --ink: #1F2E2C; --ink-soft: #52625F; --ink-faint: #8A9793;
+            --line: #DCE5E2; --teal: #1F6E6A; --teal-deep: #124D4A; --teal-pale: #E8F1EF;
+            --amber: #B6762A; --amber-pale: #FBF0DF; --clay: #A84A34; --clay-pale: #FBE7E2;
+            --sage: #7FA98F; --sage-pale: #E6F1EA;
+            --radius: 14px;
+        }
+        body {
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--ink);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .heading-font{ font-family: "Iowan Old Style","Georgia", serif; }
+        .print-container{ max-width: 980px; }
+
+        header.page-head h1{ font-family: "Iowan Old Style","Georgia", serif; color: var(--teal-deep); font-weight: 600; }
+        .eyebrow{ font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+
+        .setup-card input[type="text"], .setup-card input[type="date"]{
+            border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; outline: none; color: var(--ink);
+            background: var(--paper); width: 100%;
+        }
+        .setup-card input:focus{ border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-pale); }
+        .setup-card label{ color: var(--ink-faint); }
+
+        .instructions{
+            background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--teal);
+            border-radius: 10px; color: var(--ink-soft) !important;
+        }
+        .instructions strong{ color: var(--ink); }
+        .instructions svg{ color: var(--teal) !important; flex-shrink: 0; }
+
+        .part-divider{
+            background: var(--teal-pale); color: var(--teal-deep); font-weight: 800; font-size: 0.72rem;
+            text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 16px;
+        }
+
+        .clinical-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--paper); }
+        .clinical-table th {
+            background: #FBFCFC; font-weight: 700; text-align: center; font-size: 11px; text-transform: uppercase;
+            letter-spacing: 0.04em; color: var(--ink-faint); padding: 10px 6px; border-bottom: 2px solid var(--line);
+            line-height: 1.25;
+        }
+        .clinical-table th:first-child{ text-align: left; padding-left: 16px; }
+        .clinical-table td{ border-bottom: 1px solid var(--line); padding: 12px 6px; vertical-align: middle; }
+        .clinical-table tr:hover td{ background: #FBFCFC; }
+        .clinical-table tr.error-row td{ background: var(--clay-pale) !important; }
+        .question-text{ font-size: 0.88rem; line-height: 1.42; font-weight: 500; color: var(--ink); padding-left: 16px !important; padding-right: 10px; }
+        .question-text .qnum{ color: var(--teal); font-weight: 700; margin-right: 6px; }
+
+        .option-label {
+            width: 36px; height: 36px; border: 1.5px solid var(--line); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto;
+            cursor: pointer; font-weight: 700; font-size: 0.8rem; color: var(--ink-soft);
+            transition: all 0.15s ease; background-color: var(--paper);
+        }
+        .option-label:hover{ border-color: var(--teal); background-color: var(--teal-pale); }
+        .option-input{ display: none; }
+        .option-input:checked + .option-label {
+            background-color: var(--teal-deep); border-color: var(--teal-deep); color: #fff;
+            box-shadow: 0 3px 8px rgba(18,77,74,0.28); transform: scale(1.05);
+        }
+
+        .btn-primary-teal{ background: var(--teal-deep); color: #fff; border-radius: 12px; font-weight: 700; transition: background .15s ease; }
+        .btn-primary-teal:hover{ background: var(--teal); }
+        .btn-ghost-teal{ background: transparent; color: var(--ink-soft); border: 1.5px solid var(--line); border-radius: 12px; font-weight: 700; transition: all .15s ease; }
+        .btn-ghost-teal:hover{ border-color: var(--teal); color: var(--teal-deep); background: var(--teal-pale); }
+        .btn-dark-teal{ background: var(--teal-deep); color: #fff; border-radius: 12px; font-weight: 700; transition: background .15s ease; }
+        .btn-dark-teal:hover{ background: var(--teal); }
+
+        footer.sources{ color: var(--ink-faint) !important; border-color: var(--line) !important; }
+
+        #resultsModal{ background: var(--paper); border-radius: 22px; }
+        #resultsModal h2{ font-family: "Iowan Old Style","Georgia", serif; color: var(--ink); }
+
+        .score-card{ background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+        .score-card .big{ font-family: "Iowan Old Style","Georgia", serif; color: var(--teal-deep); }
+
+        .badge-pill{ display: inline-block; padding: 5px 14px; border-radius: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; border-width: 1px; }
+        .badge-low{ background: var(--sage-pale); color: #2F5B45; border-color: #BEDBCB; }
+        .badge-mid{ background: var(--amber-pale); color: var(--amber); border-color: #F0D4A8; }
+        .badge-high{ background: #FDECDD; color: #9A5A1E; border-color: #F2C79A; }
+        .badge-veryhigh{ background: var(--clay-pale); color: var(--clay); border-color: #EBB6A8; }
+
+        .gauge-container{ height: 14px; background: var(--line); border-radius: 7px; position: relative; overflow: hidden; display: flex; }
+        .gauge-band{ height: 100%; }
+        .gauge-marker{ position: absolute; top: -4px; width: 3px; height: 22px; background: var(--teal-deep); border-radius: 2px; transition: left .6s cubic-bezier(.34,1.56,.64,1); z-index: 10; }
+        .gauge-marker-label{ position: absolute; top: -26px; transform: translateX(-50%); background: var(--teal-deep); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+
+        .subscale-bar-track{ height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+        .subscale-bar-fill{ height: 100%; background: var(--teal); border-radius: 5px; transition: width .6s cubic-bezier(.34,1.56,.64,1); }
+
+        #copyResultsBtn.success{ background: var(--teal-deep) !important; color: #fff !important; border-color: var(--teal-deep) !important; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .no-print { display: none !important; }
+            .print-container { box-shadow: none !important; border: none !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .option-input:checked + .option-label { background-color: #000 !important; color: #fff !important; border-color: #000 !important; -webkit-print-color-adjust: exact; }
+            #resultsOverlay { position: static; background: white; display: block; padding: 0; }
+            #resultsModal { box-shadow: none; width: 100%; max-width: 100%; border: none; }
+        }
+    </style>
+</head>
+<body class="p-0 md:p-8">
+
+    <div class="max-w-5xl mx-auto bg-white shadow-xl md:rounded-2xl overflow-hidden print-container min-h-screen flex flex-col border" style="border-color: var(--line);">
+
+        <header class="page-head p-8 border-b flex flex-col md:flex-row justify-between items-start gap-6 bg-white" style="border-color: var(--line);">
+            <div class="flex-1">
+                <div class="eyebrow mb-2">Psychoevaluačný dotazník · sebahodnotenie</div>
+                <h1 class="text-2xl mb-2">ASRS v1.1 – Dotazník ADHD pre dospelých</h1>
+                <div class="flex items-center gap-2 text-sm font-medium" style="color: var(--ink-soft);">
+                    <span>Adult ADHD Self-Report Scale (Kessler et al., 2005)</span>
+                </div>
+            </div>
+            <div class="no-print">
+                <button onclick="window.print()" class="btn-ghost-teal px-4 py-2 text-sm flex items-center gap-2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    Tlačiť formulár
+                </button>
+            </div>
+        </header>
+
+        <div class="setup-card p-8 grid grid-cols-1 md:grid-cols-2 gap-8 border-b" style="border-color: var(--line); background: #FBFCFC;">
+            <div>
+                <label class="block text-xs font-bold uppercase mb-2 tracking-wider">Meno klienta</label>
+                <input type="text" id="clientName" placeholder="Zadajte meno...">
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase mb-2 tracking-wider">Dátum vyšetrenia</label>
+                <input type="date" id="dateInput">
+            </div>
+        </div>
+
+        <div class="p-8 flex-grow">
+            <div class="instructions mb-8 p-4 text-sm flex gap-3 items-start">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                <div>
+                    <strong>Inštrukcia:</strong> Odpovedzte na nasledujúce otázky a ohodnoťte sa podľa uvedených kritérií tak,
+                    ako sa cítite a správate za <strong>posledných 6 mesiacov</strong>. Pri každej otázke označte jednu možnosť.
+                </div>
+            </div>
+
+            <form id="asrsForm">
+                <div class="rounded-xl overflow-hidden border" style="border-color: var(--line);">
+                    <table class="clinical-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 46%;">Otázka</th>
+                                <th style="width: 10.8%;">Nikdy<br><span style="font-weight:400; text-transform:none; color:var(--ink-faint);">(0)</span></th>
+                                <th style="width: 10.8%;">Zriedka<br><span style="font-weight:400; text-transform:none; color:var(--ink-faint);">(1)</span></th>
+                                <th style="width: 10.8%;">Niekedy<br><span style="font-weight:400; text-transform:none; color:var(--ink-faint);">(2)</span></th>
+                                <th style="width: 10.8%;">Často<br><span style="font-weight:400; text-transform:none; color:var(--ink-faint);">(3)</span></th>
+                                <th style="width: 10.8%;">Veľmi často<br><span style="font-weight:400; text-transform:none; color:var(--ink-faint);">(4)</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="questionsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+
+            <div class="mt-12 text-center no-print">
+                <button onclick="evaluateASRS()" class="btn-primary-teal px-10 py-4 text-lg shadow-xl flex items-center justify-center gap-3 mx-auto" style="box-shadow: 0 12px 24px -8px rgba(18,77,74,0.35);">
+                    <span>Vyhodnotiť skóre</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="12" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="18" x2="8" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <footer class="sources p-6 border-t text-[11px] mt-auto text-center bg-white">
+            <p>ASRS v1.1: Kessler, R.C. et al. (2005). Psychological Medicine, 35(2), 245–256.</p>
+            <p class="mt-1">Percentily a normy: Hegarty, D. et al. (2024). NovoPsych – Updated Scoring and Norms. Na klinické použitie, nenahrádza diagnostický rozhovor.</p>
+        </footer>
+
+        <div id="resultsOverlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto print:static print:bg-white print:p-0">
+            <div id="resultsModal" class="shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto print:max-w-full print:shadow-none print:max-h-full">
+
+                <div class="p-6 border-b flex justify-between items-center bg-white sticky top-0 z-10 print:hidden" style="border-color: var(--line);">
+                    <h2 class="text-xl flex items-center gap-3">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--teal);"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        Výsledky ASRS
+                    </h2>
+                    <button onclick="closeResults()" title="Zavrieť okno s výsledkami" aria-label="Zavrieť okno s výsledkami" class="text-slate-400 hover:text-slate-900 hover:bg-slate-100 p-2 rounded-full transition flex items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        <span class="text-xs font-bold uppercase">Zavrieť</span>
+                    </button>
+                </div>
+
+                <div class="p-8 space-y-8">
+
+                    <div class="text-sm" style="color: var(--ink-faint);">
+                        <span id="outClientName" class="font-bold" style="color: var(--ink);"></span> . <span id="outDate"></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="score-card text-center">
+                            <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--ink-faint);">Časť A (Kritérium)</div>
+                            <div class="big text-4xl font-black my-2"><span id="resPartA">0</span><span class="text-lg" style="color: var(--ink-faint);"> / 24</span></div>
+                            <div id="badgePartA" class="badge-pill">...</div>
+                            <div class="text-xs mt-2" style="color: var(--ink-faint);">Percentil: <span id="pctPartA" class="font-bold">-</span></div>
+                        </div>
+                        <div class="score-card text-center">
+                            <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--ink-faint);">Časť B (Doplnkové)</div>
+                            <div class="big text-4xl font-black my-2"><span id="resPartB">0</span><span class="text-lg" style="color: var(--ink-faint);"> / 48</span></div>
+                            <div id="badgePartB" class="badge-pill">...</div>
+                            <div class="text-xs mt-2" style="color: var(--ink-faint);">Percentil: <span id="pctPartB" class="font-bold">-</span></div>
+                        </div>
+                        <div class="score-card text-center">
+                            <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--ink-faint);">Celkové skóre</div>
+                            <div class="big text-4xl font-black my-2"><span id="resTotal">0</span><span class="text-lg" style="color: var(--ink-faint);"> / 72</span></div>
+                            <div id="badgeTotal" class="badge-pill">...</div>
+                            <div class="text-xs mt-2" style="color: var(--ink-faint);">Percentil: <span id="pctTotal" class="font-bold">-</span></div>
+                        </div>
+                    </div>
+
+                    <div id="cutoffNote" class="hidden p-4 rounded-lg text-sm flex items-start gap-3" style="background: var(--amber-pale); border: 1px solid #F0D4A8; color: #7A5117;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                        <span><strong>Klinický medzník Časti A dosiahnutý (≥ 14 bodov):</strong> symptómový profil je konzistentný s diagnózou ADHD u dospelých podľa DSM-5-TR (Kessler et al., 2005; Adler et al., 2018). Časť A má z celej škály najvyššiu diagnostickú výpovednú hodnotu.</span>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold mb-4 text-sm" style="color: var(--ink);">Pozícia skóre Časti A na škále závažnosti</h3>
+                        <div class="gauge-container">
+                            <div class="gauge-band" style="width: 37.5%; background: var(--sage-pale);"></div>
+                            <div class="gauge-band" style="width: 16.7%; background: var(--amber-pale);"></div>
+                            <div class="gauge-band" style="width: 16.7%; background: #FDECDD;"></div>
+                            <div class="gauge-band" style="width: 29.1%; background: var(--clay-pale);"></div>
+                            <div id="gaugeMarker" class="gauge-marker" style="left: 0%;"><div class="gauge-marker-label" id="gaugeMarkerLabel">0</div></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] mt-2 font-bold uppercase" style="color: var(--ink-faint);">
+                            <span>Nízka (0–9)</span><span>Mierne–stredne (10–13)</span><span>Vysoká (14–17)</span><span>Veľmi vysoká (18–24)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold mb-4 text-sm" style="color: var(--ink);">Subškály (dichotomické skórovanie – % naplnených symptómov)</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="font-medium">Nepozornosť</span>
+                                    <span class="font-bold"><span id="inattRaw">0</span> / 9 (<span id="inattPct">0</span> %)</span>
+                                </div>
+                                <div class="subscale-bar-track"><div id="inattBar" class="subscale-bar-fill" style="width:0%;"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="font-medium">Hyperaktivita / Impulzivita (motorická + verbálna)</span>
+                                    <span class="font-bold"><span id="hyperRaw">0</span> / 9 (<span id="hyperPct">0</span> %)</span>
+                                </div>
+                                <div class="subscale-bar-track"><div id="hyperBar" class="subscale-bar-fill" style="width:0%;"></div></div>
+                                <div class="text-xs mt-1" style="color: var(--ink-faint);">z toho motorická zložka: <span id="motorRaw">0</span>/5 . verbálna zložka: <span id="verbalRaw">0</span>/4</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-3 pt-8 border-t no-print" style="border-color: var(--line);">
+                        <button onclick="closeResults()" class="btn-ghost-teal px-6 py-3 text-sm">Zavrieť náhľad</button>
+                        <button id="copyResultsBtn" onclick="copyResultsAsText()" class="btn-ghost-teal px-6 py-3 text-sm flex items-center gap-2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                            Kopírovať výsledok
+                        </button>
+                        <button onclick="window.print()" class="btn-dark-teal px-6 py-3 text-sm flex items-center gap-2 shadow-lg">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                            Tlačiť správu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('dateInput').valueAsDate = new Date();
+
+        const items = [
+            { id: 1,  part: 'A', thresh: 2, sub: 'inatt',  text: "Ako často máte problém dokončiť posledné detaily projektu potom, čo je najnáročnejšia časť už hotová?" },
+            { id: 2,  part: 'A', thresh: 2, sub: 'inatt',  text: "Ako často máte ťažkosti dať veci do poriadku, keď musíte urobiť úlohu, ktorá si vyžaduje organizáciu?" },
+            { id: 3,  part: 'A', thresh: 2, sub: 'inatt',  text: "Ako často máte problém zapamätať si stretnutia alebo povinnosti?" },
+            { id: 4,  part: 'A', thresh: 3, sub: 'inatt',  text: "Keď máte úlohu, ktorá si vyžaduje veľa premýšľania, ako často sa jej vyhýbate alebo odkladáte jej začatie?" },
+            { id: 5,  part: 'A', thresh: 3, sub: 'motor',  text: "Ako často sa vrtíte alebo pohrávate rukami či nohami, keď musíte dlho sedieť?" },
+            { id: 6,  part: 'A', thresh: 3, sub: 'motor',  text: "Ako často sa cítite nadmerne aktívny/a a nútený/á niečo robiť, akoby ste boli poháňaný/á motorom?" },
+            { id: 7,  part: 'B', thresh: 3, sub: 'inatt',  text: "Ako často robíte nedbalé chyby, keď musíte pracovať na nudnom alebo náročnom projekte?" },
+            { id: 8,  part: 'B', thresh: 3, sub: 'inatt',  text: "Ako často máte ťažkosti udržať pozornosť, keď robíte nudnú alebo opakujúcu sa prácu?" },
+            { id: 9,  part: 'B', thresh: 2, sub: 'inatt',  text: "Ako často máte ťažkosti sústrediť sa na to, čo vám hovoria druhí, aj keď sa na vás priamo obracajú?" },
+            { id: 10, part: 'B', thresh: 3, sub: 'inatt',  text: "Ako často zakladáte veci alebo máte problém nájsť veci doma či v práci?" },
+            { id: 11, part: 'B', thresh: 3, sub: 'inatt',  text: "Ako často vás rozptyľuje činnosť alebo hluk okolo vás?" },
+            { id: 12, part: 'B', thresh: 2, sub: 'motor',  text: "Ako často opúšťate svoje miesto na stretnutiach alebo v iných situáciách, kde sa očakáva, že zostanete sedieť?" },
+            { id: 13, part: 'B', thresh: 3, sub: 'motor',  text: "Ako často sa cítite nepokojný/á alebo neposedný/á?" },
+            { id: 14, part: 'B', thresh: 3, sub: 'motor',  text: "Ako často máte ťažkosti uvoľniť sa a relaxovať, keď máte čas sám/sama pre seba?" },
+            { id: 15, part: 'B', thresh: 3, sub: 'verbal', text: "Ako často zistíte, že v spoločenských situáciách hovoríte príliš veľa?" },
+            { id: 16, part: 'B', thresh: 2, sub: 'verbal', text: "Keď ste v rozhovore, ako často dokončíte vety osoby, s ktorou hovoríte, skôr než ich stihne dokončiť sama?" },
+            { id: 17, part: 'B', thresh: 3, sub: 'verbal', text: "Ako často máte ťažkosti počkať, kým na vás príde rad, v situáciách, kde je potrebné čakať na svoj rad?" },
+            { id: 18, part: 'B', thresh: 2, sub: 'verbal', text: "Ako často skáčete do reči druhým, keď sú zaneprázdnení?" }
+        ];
+
+        const optionLabels = ["Nikdy", "Zriedka", "Niekedy", "Často", "Veľmi často"];
+
+        const tbody = document.getElementById('questionsBody');
+        let lastPart = null;
+        items.forEach((q) => {
+            if (q.part !== lastPart) {
+                const divider = document.createElement('tr');
+                divider.innerHTML = '<td colspan="6" class="part-divider">Časť ' + q.part + ' ' + (q.part === 'A' ? '– Kritérium' : '– Doplnkové symptómy') + '</td>';
+                tbody.appendChild(divider);
+                lastPart = q.part;
+            }
+
+            const tr = document.createElement('tr');
+            tr.id = 'row-' + q.id;
+            let cells = '<td class="question-text"><span class="qnum">' + q.id + '.</span>' + q.text + '</td>';
+            optionLabels.forEach((label, val) => {
+                cells += '<td class="text-center"><label class="block"><input type="radio" name="q' + q.id + '" value="' + val + '" class="option-input" onchange="clearError(' + q.id + ')"><div class="option-label">' + val + '</div></label></td>';
+            });
+            tr.innerHTML = cells;
+            tbody.appendChild(tr);
+        });
+
+        function clearError(id) {
+            document.getElementById('row-' + id).classList.remove('error-row');
+        }
+
+        function normalCDF(z) {
+            const t = 1 / (1 + 0.2316419 * Math.abs(z));
+            const d = 0.3989423 * Math.exp(-z * z / 2);
+            let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+            if (z > 0) p = 1 - p;
+            return p;
+        }
+        function calcPercentile(value, mean, sd) {
+            const z = (value - mean) / sd;
+            let p = normalCDF(z) * 100;
+            return Math.min(99.99, Math.max(0.01, p));
+        }
+        function fmtPercentile(p) {
+            return p >= 99 ? p.toFixed(1) : Math.round(p).toString();
+        }
+
+        const NORMS = {
+            partA: { mean: 10.88, sd: 3.76 },
+            partB: { mean: 21.60, sd: 6.69 },
+            total: { mean: 32.48, sd: 9.8 }
+        };
+
+        function descriptorPartA(score) {
+            if (score <= 9)  return { label: 'Nízka', cls: 'badge-low' };
+            if (score <= 13) return { label: 'Mierne až stredne zvýšená', cls: 'badge-mid' };
+            if (score <= 17) return { label: 'Vysoká', cls: 'badge-high' };
+            return { label: 'Veľmi vysoká', cls: 'badge-veryhigh' };
+        }
+        function descriptorPartB(score) {
+            if (score <= 19) return { label: 'Nízka', cls: 'badge-low' };
+            if (score <= 26) return { label: 'Mierne až stredne zvýšená', cls: 'badge-mid' };
+            if (score <= 32) return { label: 'Vysoká', cls: 'badge-high' };
+            return { label: 'Veľmi vysoká', cls: 'badge-veryhigh' };
+        }
+        function descriptorTotal(score) {
+            if (score <= 30) return { label: 'Nízka', cls: 'badge-low' };
+            if (score <= 39) return { label: 'Mierne až stredne zvýšená', cls: 'badge-mid' };
+            if (score <= 49) return { label: 'Vysoká', cls: 'badge-high' };
+            return { label: 'Veľmi vysoká', cls: 'badge-veryhigh' };
+        }
+
+        let lastResults = null;
+
+        function evaluateASRS() {
+            document.querySelectorAll('.error-row').forEach(el => el.classList.remove('error-row'));
+            const fd = new FormData(document.getElementById('asrsForm'));
+
+            let partALikert = 0, partBLikert = 0;
+            let inattRaw = 0, motorRaw = 0, verbalRaw = 0;
+            let missing = [];
+
+            items.forEach(q => {
+                const val = fd.get('q' + q.id);
+                if (val === null) {
+                    missing.push(q.id);
+                    document.getElementById('row-' + q.id).classList.add('error-row');
+                    return;
+                }
+                const likert = parseInt(val);
+                if (q.part === 'A') partALikert += likert; else partBLikert += likert;
+
+                const dichotomous = likert >= q.thresh ? 1 : 0;
+                if (q.sub === 'inatt') inattRaw += dichotomous;
+                if (q.sub === 'motor') motorRaw += dichotomous;
+                if (q.sub === 'verbal') verbalRaw += dichotomous;
+            });
+
+            if (missing.length > 0) {
+                document.getElementById('row-' + missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            const total = partALikert + partBLikert;
+            const hyperRaw = motorRaw + verbalRaw;
+
+            const pctA = calcPercentile(partALikert, NORMS.partA.mean, NORMS.partA.sd);
+            const pctB = calcPercentile(partBLikert, NORMS.partB.mean, NORMS.partB.sd);
+            const pctT = calcPercentile(total, NORMS.total.mean, NORMS.total.sd);
+
+            const descA = descriptorPartA(partALikert);
+            const descB = descriptorPartB(partBLikert);
+            const descT = descriptorTotal(total);
+
+            lastResults = {
+                partALikert: partALikert, partBLikert: partBLikert, total: total,
+                pctA: pctA, pctB: pctB, pctT: pctT, descA: descA, descB: descB, descT: descT,
+                inattRaw: inattRaw, motorRaw: motorRaw, verbalRaw: verbalRaw, hyperRaw: hyperRaw,
+                clinicalCutoff: partALikert >= 14
+            };
+
+            document.getElementById('outClientName').innerText = document.getElementById('clientName').value.trim() || 'Neuvedené';
+            document.getElementById('outDate').innerText = document.getElementById('dateInput').value;
+
+            document.getElementById('resPartA').innerText = partALikert;
+            document.getElementById('resPartB').innerText = partBLikert;
+            document.getElementById('resTotal').innerText = total;
+            document.getElementById('pctPartA').innerText = fmtPercentile(pctA) + '.p';
+            document.getElementById('pctPartB').innerText = fmtPercentile(pctB) + '.p';
+            document.getElementById('pctTotal').innerText = fmtPercentile(pctT) + '.p';
+
+            const badgeA = document.getElementById('badgePartA');
+            badgeA.innerText = descA.label; badgeA.className = 'badge-pill ' + descA.cls;
+            const badgeB = document.getElementById('badgePartB');
+            badgeB.innerText = descB.label; badgeB.className = 'badge-pill ' + descB.cls;
+            const badgeT = document.getElementById('badgeTotal');
+            badgeT.innerText = descT.label; badgeT.className = 'badge-pill ' + descT.cls;
+
+            document.getElementById('cutoffNote').classList.toggle('hidden', !lastResults.clinicalCutoff);
+
+            const markerPos = Math.min(100, (partALikert / 24) * 100);
+            document.getElementById('gaugeMarker').style.left = markerPos + '%';
+            document.getElementById('gaugeMarkerLabel').innerText = partALikert;
+
+            document.getElementById('inattRaw').innerText = inattRaw;
+            document.getElementById('inattPct').innerText = Math.round(inattRaw / 9 * 100);
+            document.getElementById('inattBar').style.width = (inattRaw / 9 * 100) + '%';
+
+            document.getElementById('hyperRaw').innerText = hyperRaw;
+            document.getElementById('hyperPct').innerText = Math.round(hyperRaw / 9 * 100);
+            document.getElementById('hyperBar').style.width = (hyperRaw / 9 * 100) + '%';
+            document.getElementById('motorRaw').innerText = motorRaw;
+            document.getElementById('verbalRaw').innerText = verbalRaw;
+
+            document.getElementById('resultsOverlay').classList.remove('hidden');
+        }
+
+        function closeResults() {
+            document.getElementById('resultsOverlay').classList.add('hidden');
+        }
+
+        function buildResultsMarkdown() {
+            if (!lastResults) return '';
+            const r = lastResults;
+            const client = document.getElementById('outClientName').innerText;
+            const date = document.getElementById('outDate').innerText;
+
+            let cutoffNote = '';
+            if (r.clinicalCutoff) {
+                cutoffNote = '\n\n**Klinický medzník Časti A dosiahnutý (≥14 bodov):** symptómový profil je konzistentný s diagnózou ADHD u dospelých podľa DSM-5-TR.';
+            }
+
+            return '**ASRS v1.1 – Dotazník ADHD pre dospelých**\n' +
+'Klient: ' + client + '\n' +
+'Dátum vyplnenia: ' + date + '\n\n' +
+'**Časť A (Kritérium):** ' + r.partALikert + ' / 24 - ' + r.descA.label + ' (percentil ' + fmtPercentile(r.pctA) + ')\n' +
+'**Časť B (Doplnkové symptómy):** ' + r.partBLikert + ' / 48 - ' + r.descB.label + ' (percentil ' + fmtPercentile(r.pctB) + ')\n' +
+'**Celkové skóre:** ' + r.total + ' / 72 - ' + r.descT.label + ' (percentil ' + fmtPercentile(r.pctT) + ')' + cutoffNote + '\n\n' +
+'**Subškály (dichotomické skórovanie):**\n' +
+'- Nepozornosť: ' + r.inattRaw + ' / 9 (' + Math.round(r.inattRaw/9*100) + ' % naplnených symptómov)\n' +
+'- Hyperaktivita/Impulzivita: ' + r.hyperRaw + ' / 9 (' + Math.round(r.hyperRaw/9*100) + ' % naplnených symptómov) – motorická ' + r.motorRaw + '/5, verbálna ' + r.verbalRaw + '/4\n\n' +
+'---\n' +
+'*Percentily vypočítané voči neklinickej (komunitnej) populácii (Hegarty et al., 2024). Výsledok je orientačný, slúži ako podklad pre klinické posúdenie, nie je samostatnou diagnózou.*';
+        }
+
+        function copyResultsAsText() {
+            const text = buildResultsMarkdown();
+            if (!text) return;
+            const btn = document.getElementById('copyResultsBtn');
+            const originalHTML = btn.innerHTML;
+
+            function showSuccess() {
+                btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Skopírované';
+                btn.classList.add('success');
+                setTimeout(function() {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('success');
+                }, 2000);
+            }
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(showSuccess).catch(function() { fallbackCopy(text, showSuccess); });
+            } else {
+                fallbackCopy(text, showSuccess);
+            }
+        }
+
+        function fallbackCopy(text, onSuccess) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                onSuccess();
+            } catch (err) {
+                alert('Automatické kopírovanie zlyhalo. Skopírujte text manuálne:\n\n' + text);
+            }
+            document.body.removeChild(ta);
+        }
+    </script>
+</body>
+</html>
